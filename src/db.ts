@@ -65,3 +65,21 @@ export interface Db {
   expense: ExpenseDelegate;
   $transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T>;
 }
+
+// O $transaction do PrismaClient tem sobrecargas (array de operações ou
+// função) que não casam estruturalmente com o contrato acima, então o
+// cliente passa por este adaptador mínimo antes de entrar na API.
+export function adaptDb(client: unknown): Db {
+  const c = client as {
+    product: ProductDelegate;
+    sale: SaleDelegate;
+    expense: ExpenseDelegate;
+    $transaction: <T>(fn: (tx: unknown) => Promise<T>) => Promise<T>;
+  };
+  return {
+    product: c.product,
+    sale: c.sale,
+    expense: c.expense,
+    $transaction: (fn) => c.$transaction((tx) => fn(tx as Db)),
+  };
+}
