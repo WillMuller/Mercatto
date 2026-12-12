@@ -9,6 +9,7 @@ import type { Server } from 'node:http';
 import { after, before, test } from 'node:test';
 import { PrismaClient } from '.prisma/client-test';
 import { createApp } from '../src/app';
+import { adaptDb } from '../src/db';
 
 let server: Server;
 let prisma: PrismaClient;
@@ -18,7 +19,7 @@ before(async () => {
   prisma = new PrismaClient({
     datasources: { db: { url: 'file:./test.db' } },
   });
-  const app = createApp(prisma);
+  const app = createApp(adaptDb(prisma));
   await new Promise<void>((resolve) => {
     server = app.listen(0, () => {
       const address = server.address();
