@@ -191,7 +191,7 @@ document.getElementById('copyShoppingList').addEventListener('click', async () =
   const lines = shoppingData.items.map(
     (item) => `- ${item.name}: comprar ${item.suggestedQuantity} un. (estoque ${item.stock}, mínimo ${item.minStock})`
   );
-  const text = `Lista de compras — MercadoGest\n${lines.join('\n')}\nCusto estimado: ${BRL(shoppingData.totalEstimatedCost)}`;
+  const text = `Lista de compras — Mercatto\n${lines.join('\n')}\nCusto estimado: ${BRL(shoppingData.totalEstimatedCost)}`;
   const feedback = document.getElementById('copyFeedback');
   try {
     await navigator.clipboard.writeText(text);
