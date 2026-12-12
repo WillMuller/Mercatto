@@ -21,7 +21,8 @@ async function loadProducts() {
         <td>${p.name}</td>
         <td>${p.category}</td>
         <td>${BRL(p.price)}</td>
-        <td>${p.stock}${p.stock <= p.minStock ? ' ⚠️' : ''}</td>
+        <td>${p.stock}${p.stock <= (p.minStock || 0) ? ' ⚠️' : ''}</td>
+        <td>${p.minStock || 0}</td>
         <td><button data-delete="${p.id}">Excluir</button></td>
       </tr>`
     )
@@ -145,8 +146,64 @@ async function loadMonthlyReport() {
     : '<li><span>Nenhuma venda no mês</span></li>';
 }
 
+// Alerta de estoque mínimo + lista de compras sugerida
+let shoppingData = { items: [], count: 0, totalEstimatedCost: 0 };
+
+async function loadShoppingList() {
+  const res = await fetch('/api/shopping-list');
+  shoppingData = await res.json();
+  const text = document.getElementById('stockAlertText');
+  const table = document.getElementById('shoppingTable');
+  const total = document.getElementById('shoppingTotal');
+  const copyButton = document.getElementById('copyShoppingList');
+  document.getElementById('stockAlert').classList.toggle('has-alert', shoppingData.count > 0);
+
+  if (shoppingData.count === 0) {
+    text.textContent = '✅ Nenhum produto no estoque mínimo. Está tudo abastecido!';
+    table.hidden = true;
+    total.hidden = true;
+    copyButton.hidden = true;
+    return;
+  }
+
+  text.textContent =
+    shoppingData.count === 1
+      ? '1 produto está no estoque mínimo ou abaixo dele. Veja a lista de compras sugerida:'
+      : `${shoppingData.count} produtos estão no estoque mínimo ou abaixo dele. Veja a lista de compras sugerida:`;
+  document.getElementById('shoppingList').innerHTML = shoppingData.items
+    .map(
+      (item) => `<tr>
+        <td>${item.name}</td>
+        <td>${item.stock}${item.stock === 0 ? ' (zerado)' : ''}</td>
+        <td>${item.minStock}</td>
+        <td><strong>${item.suggestedQuantity} un.</strong></td>
+        <td>${BRL(item.estimatedCost)}</td>
+      </tr>`
+    )
+    .join('');
+  total.textContent = `Custo estimado da compra: ${BRL(shoppingData.totalEstimatedCost)}`;
+  table.hidden = false;
+  total.hidden = false;
+  copyButton.hidden = false;
+}
+
+document.getElementById('copyShoppingList').addEventListener('click', async () => {
+  const lines = shoppingData.items.map(
+    (item) => `- ${item.name}: comprar ${item.suggestedQuantity} un. (estoque ${item.stock}, mínimo ${item.minStock})`
+  );
+  const text = `Lista de compras — MercadoGest\n${lines.join('\n')}\nCusto estimado: ${BRL(shoppingData.totalEstimatedCost)}`;
+  const feedback = document.getElementById('copyFeedback');
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = 'Lista copiada! É só colar onde quiser.';
+  } catch {
+    feedback.textContent = text;
+  }
+});
+
 async function refresh() {
   await loadSummary();
+  await loadShoppingList();
   await loadProducts();
   await loadReport();
   await loadMonthlyReport();
@@ -169,7 +226,7 @@ document.getElementById('productForm').addEventListener('submit', async (event) 
     price: Number(form.price.value),
     cost: Number(form.cost.value),
     stock: Number(form.stock.value),
-    minStock: 0,
+    minStock: Number(form.minStock.value) || 0,
   };
   const res = await fetch('/api/products', {
     method: 'POST',

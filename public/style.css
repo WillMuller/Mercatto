@@ -34,6 +34,10 @@ th { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spa
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
 td button { background: #fee2e2; color: var(--danger); padding: 6px 10px; font-size: 13px; }
 td button:hover { background: #fecaca; }
+.stock-alert { border: 2px solid transparent; }
+.stock-alert.has-alert { border-color: var(--amber); background: #fffbeb; }
+.stock-alert table { margin: 12px 0; }
+.stock-alert button { margin-top: 10px; }
 .error { color: var(--danger); font-weight: 600; }
 .success { color: var(--success); font-weight: 600; }
 #salesChart { width: 100%; display: block; }
