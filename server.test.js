@@ -183,3 +183,50 @@ test('o relatório mensal de um mês sem dados traz zeros', async () => {
   assert.strictEqual(report.salesCount, 0);
   assert.deepStrictEqual(report.topProducts, []);
 });
+
+test('alerta de estoque mínimo monta a lista de compras sugerida', async () => {
+  // Café abaixo do mínimo e Açúcar zerado entram; Leite abastecido fica fora.
+  await post('/api/products', { name: 'Café 500g', category: 'Alimentos', cost: 10, price: 16, stock: 2, minStock: 10 });
+  await post('/api/products', { name: 'Açúcar 1kg', category: 'Alimentos', cost: 5, price: 8, stock: 0, minStock: 4 });
+  await post('/api/products', { name: 'Leite 1L', category: 'Laticínios', cost: 4, price: 6.5, stock: 50, minStock: 5 });
+
+  const list = await (await fetch(`${BASE}/api/shopping-list`)).json();
+  assert.strictEqual(list.count, 2);
+  // Mais urgente primeiro: o zerado, depois o abaixo do mínimo.
+  assert.strictEqual(list.items[0].name, 'Açúcar 1kg');
+  assert.strictEqual(list.items[0].suggestedQuantity, 8); // repõe até o dobro do mínimo (4 x 2 - 0)
+  assert.strictEqual(list.items[0].estimatedCost, 40);
+  assert.strictEqual(list.items[1].name, 'Café 500g');
+  assert.strictEqual(list.items[1].suggestedQuantity, 18); // 10 x 2 - 2
+  assert.strictEqual(list.items[1].estimatedCost, 180);
+  assert.strictEqual(list.totalEstimatedCost, 220);
+
+  const summary = await (await fetch(`${BASE}/api/summary`)).json();
+  assert.strictEqual(summary.lowStockCount, 2);
+});
+
+test('rejeita estoque mínimo negativo', async () => {
+  const { status } = await post('/api/products', {
+    name: 'Sal',
+    price: 3,
+    cost: 1.5,
+    stock: 10,
+    minStock: -1,
+  });
+  assert.strictEqual(status, 400);
+});
+
+test('produto reposto sai da lista de compras', async () => {
+  const products = await (await fetch(`${BASE}/api/products`)).json();
+  const cafe = products.find((p) => p.name === 'Café 500g');
+  const res = await fetch(`${BASE}/api/products/${cafe.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: cafe.name, category: cafe.category, cost: cafe.cost, price: cafe.price, stock: 30, minStock: 10 }),
+  });
+  assert.strictEqual(res.status, 200);
+
+  const list = await (await fetch(`${BASE}/api/shopping-list`)).json();
+  assert.strictEqual(list.count, 1);
+  assert.strictEqual(list.items[0].name, 'Açúcar 1kg');
+});

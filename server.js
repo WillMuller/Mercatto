@@ -46,6 +46,9 @@ function validateProduct(body) {
   if (!Number.isInteger(body.stock) || body.stock < 0) {
     return 'O estoque precisa ser um número inteiro maior ou igual a zero.';
   }
+  if (body.minStock !== undefined && (!Number.isInteger(body.minStock) || body.minStock < 0)) {
+    return 'O estoque mínimo precisa ser um número inteiro maior ou igual a zero.';
+  }
   return null;
 }
 
@@ -117,6 +120,46 @@ app.delete('/api/products/:id', (req, res) => {
   data.products.splice(index, 1);
   saveData(data);
   res.status(204).send();
+});
+
+// ---------- Alerta de estoque mínimo e lista de compras ----------
+
+// Monta a lista de compras sugerida: produtos no estoque mínimo ou abaixo
+// dele, do mais urgente para o menos urgente. A quantidade sugerida repõe
+// até o dobro do mínimo (pelo menos 1 unidade), com o custo estimado.
+function buildShoppingList(products) {
+  const items = products
+    .filter((p) => p.stock <= (p.minStock || 0))
+    .map((p) => {
+      const minStock = p.minStock || 0;
+      const suggestedQuantity = Math.max(minStock * 2 - p.stock, 1);
+      return {
+        productId: p.id,
+        name: p.name,
+        category: p.category,
+        stock: p.stock,
+        minStock,
+        suggestedQuantity,
+        unitCost: p.cost,
+        estimatedCost: suggestedQuantity * p.cost,
+      };
+    })
+    .sort((a, b) => {
+      const ratioA = a.minStock > 0 ? a.stock / a.minStock : 0;
+      const ratioB = b.minStock > 0 ? b.stock / b.minStock : 0;
+      return ratioA - ratioB || a.stock - b.stock || a.name.localeCompare(b.name, 'pt-BR');
+    });
+  return {
+    items,
+    count: items.length,
+    totalEstimatedCost: items.reduce((sum, item) => sum + item.estimatedCost, 0),
+  };
+}
+
+// GET /api/shopping-list — alerta de estoque mínimo + lista de compras sugerida
+app.get('/api/shopping-list', (req, res) => {
+  const data = loadData();
+  res.json(buildShoppingList(data.products));
 });
 
 // ---------- Vendas ----------
@@ -357,6 +400,7 @@ app.get('/api/summary', (req, res) => {
     balance: soldMonth - expensesMonth,
     stockValue,
     lowStock,
+    lowStockCount: lowStock.length,
     productsCount: data.products.length,
     salesCount: activeSales.length,
   });
