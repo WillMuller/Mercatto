@@ -1,5 +1,9 @@
 # 🛒 MercadoGest
 
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-11%20passando-brightgreen?style=for-the-badge)
+
 Sistema completo de gestão para um mercado pequeno, em português e pensado para o celular.
 
 API REST em **Node.js + Express**, com painel web, produtos, vendas, estoque e caixa. Os dados ficam salvos em `data.json`.
