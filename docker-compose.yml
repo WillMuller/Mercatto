@@ -1,0 +1,29 @@
+# Mercatto + PostgreSQL para rodar local com um comando: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mercatto
+      POSTGRES_PASSWORD: mercatto
+      POSTGRES_DB: mercatto
+    volumes:
+      - mercatto-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mercatto"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://mercatto:mercatto@db:5432/mercatto
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mercatto-db:

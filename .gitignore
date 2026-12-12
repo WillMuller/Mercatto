@@ -1,3 +1,5 @@
 node_modules/
-data.json
-data.test.json
+dist/
+.env
+prisma/test.db
+prisma/test.db-journal
