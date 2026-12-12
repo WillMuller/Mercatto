@@ -1,0 +1,53 @@
+// Mercatto — banco de dados (PostgreSQL via Prisma)
+// A conexão vem da variável DATABASE_URL (veja .env.example).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id        Int      @id @default(autoincrement())
+  name      String
+  category  String   @default("Geral")
+  barcode   String   @default("")
+  cost      Float
+  price     Float
+  stock     Int
+  minStock  Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Sale {
+  id        Int        @id @default(autoincrement())
+  total     Float
+  payment   String
+  cancelled Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  items     SaleItem[]
+}
+
+model SaleItem {
+  id        Int    @id @default(autoincrement())
+  saleId    Int
+  sale      Sale   @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  // productId é uma cópia do id no momento da venda (sem chave estrangeira):
+  // o item guarda nome e preço da época, então apagar um produto não apaga
+  // nem altera o histórico de vendas.
+  productId Int
+  name      String
+  price     Float
+  quantity  Int
+  subtotal  Float
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  description String
+  amount      Float
+  createdAt   DateTime @default(now())
+}
