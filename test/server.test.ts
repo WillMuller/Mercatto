@@ -259,3 +259,9 @@ test('soma itens repetidos na conferência de estoque', async () => {
   const arroz = products.find((p: { name: string }) => p.name === 'Arroz 5kg');
   assert.strictEqual(arroz.stock, 18); // nada foi baixado
 });
+
+test('health check responde ok sem consultar o banco', async () => {
+  const res = await fetch(`${BASE}/api/health`);
+  assert.strictEqual(res.status, 200);
+  assert.deepStrictEqual(await res.json(), { status: 'ok', service: 'mercatto' });
+});
