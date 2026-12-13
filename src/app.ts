@@ -33,6 +33,12 @@ export function createApp(db: Db): express.Express {
   app.use(express.json());
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
+  // GET /api/health — verificação rápida de que a API está no ar
+  // (para monitoramento e Docker). Não consulta o banco nem expõe dados.
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', service: 'mercatto' });
+  });
+
   // ---------- Produtos ----------
 
   // GET /api/products — lista todos os produtos
