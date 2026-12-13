@@ -7,6 +7,7 @@ Sistema completo de gestão para um mercado pequeno, em português e pensado par
 ![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-17%20passando-brightgreen?style=flat)
 
 API REST em **TypeScript + Express**, com painel web, produtos, vendas, estoque e caixa. Os dados ficam no **PostgreSQL**, acessados via **Prisma** com migrations versionadas.
 
@@ -67,6 +68,7 @@ test/                  testes automatizados
 
 | Método | Rota | O que faz |
 |--------|------|-----------|
+| GET | `/api/health` | Verificação de saúde da API (para monitoramento) |
 | GET | `/api/products` | Lista os produtos |
 | GET | `/api/products/:id` | Busca um produto |
 | POST | `/api/products` | Cadastra um produto |
@@ -88,7 +90,7 @@ test/                  testes automatizados
 npm test
 ```
 
-São 16 testes automatizados com o test runner do próprio Node, subindo a API numa porta livre com um banco SQLite temporário (mesmos modelos do Prisma, sem precisar de PostgreSQL): cadastro e validação de produtos, venda com baixa de estoque, rejeição por estoque insuficiente (inclusive somando itens repetidos), cancelamento com devolução, despesas, alerta de estoque mínimo e lista de compras, relatório semanal e relatório mensal.
+São 17 testes automatizados com o test runner do próprio Node, subindo a API numa porta livre com um banco SQLite temporário (mesmos modelos do Prisma, sem precisar de PostgreSQL): health check, cadastro e validação de produtos, venda com baixa de estoque, rejeição por estoque insuficiente (inclusive somando itens repetidos), cancelamento com devolução, despesas, alerta de estoque mínimo e lista de compras, relatório semanal e relatório mensal.
 
 ### Exemplo — cadastrar um produto
 
