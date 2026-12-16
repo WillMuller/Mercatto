@@ -31,6 +31,12 @@ export function validateProduct(body: unknown): string | null {
   ) {
     return 'O estoque mínimo precisa ser um número inteiro maior ou igual a zero.';
   }
+  if (body.category !== undefined && typeof body.category !== 'string') {
+    return 'A categoria precisa ser um texto.';
+  }
+  if (body.barcode !== undefined && typeof body.barcode !== 'string') {
+    return 'O código de barras precisa ser um texto.';
+  }
   return null;
 }
 
@@ -46,8 +52,8 @@ export function productData(body: ProductInput): {
 } {
   return {
     name: body.name.trim(),
-    category: body.category || 'Geral',
-    barcode: body.barcode || '',
+    category: (body.category || '').trim() || 'Geral',
+    barcode: (body.barcode || '').trim(),
     cost: body.cost,
     price: body.price,
     stock: body.stock,
