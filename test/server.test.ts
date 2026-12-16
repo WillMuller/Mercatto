@@ -265,3 +265,15 @@ test('health check responde ok sem consultar o banco', async () => {
   assert.strictEqual(res.status, 200);
   assert.deepStrictEqual(await res.json(), { status: 'ok', service: 'mercatto' });
 });
+
+test('rejeita categoria ou código de barras que não são texto', async () => {
+  const badCategory = await post('/api/products', {
+    name: 'Café', category: 123, cost: 8, price: 14, stock: 5,
+  });
+  assert.strictEqual(badCategory.status, 400);
+
+  const badBarcode = await post('/api/products', {
+    name: 'Café', barcode: 7890001, cost: 8, price: 14, stock: 5,
+  });
+  assert.strictEqual(badBarcode.status, 400);
+});
